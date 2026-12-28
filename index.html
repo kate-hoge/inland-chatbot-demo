@@ -741,6 +741,17 @@ details.setup .uc-meta { margin: 0 0 12px; }
 @media (max-width: 719px) { .fgrid { grid-template-columns: minmax(0, 1fr); } }
 #offline[hidden] { display: none; }
 @media (max-width: 719px) { .asks { grid-template-columns: minmax(0, 1fr); gap: 0; } .asks .pill span { display: block; } }
+#chat-prompt[hidden] { display: none; }
+#chat-prompt { position: fixed; right: 24px; bottom: 92px; z-index: 999; width: 300px; max-width: calc(100vw - 24px); background: #fff; color: #1f2937; border-radius: 12px; box-shadow: 0 10px 30px rgb(15 23 42 / 0.25); }
+#chat-prompt::after { content: ""; position: absolute; right: 28px; bottom: -7px; width: 14px; height: 14px; background: #fff; transform: rotate(45deg); border-radius: 2px; }
+#chat-prompt-open { display: flex; align-items: center; gap: 12px; width: 100%; padding: 18px 34px 18px 18px; font: inherit; font-size: 16px; line-height: 23px; text-align: left; color: inherit; background: none; border: 0; border-radius: 12px; cursor: pointer; }
+#chat-prompt-open img { flex: none; width: 44px; height: 44px; border-radius: 50%; }
+#chat-prompt-open small { display: block; margin-top: 2px; font-size: 12px; line-height: 16px; color: #6b7280; }
+#chat-prompt-close { position: absolute; top: 4px; right: 4px; width: 28px; height: 28px; padding: 0; font-size: 18px; line-height: 28px; color: #6b7280; background: none; border: 0; border-radius: 50%; cursor: pointer; }
+.chat-widget .floating-button { gap: 10px; padding: 12px 20px; color: #fff; background: #5f7443; }
+.chat-widget .floating-button img, .chat-widget .floating-button__avatar, .chat-widget .floating-button__subtitle { display: none; }
+.chat-widget .floating-button::before { content: ""; width: 24px; height: 24px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23fff' d='M12 2a10 10 0 1 0 0 20h8a2 2 0 0 0 2-2v-8A10 10 0 0 0 12 2z'/%3E%3Cpath stroke='%235f7443' stroke-width='1.8' stroke-linecap='round' d='M7.5 9h9M7.5 12.5h9M7.5 16h6'/%3E%3C/svg%3E") center / contain no-repeat; }
+@media (max-width: 719px) { #chat-prompt { right: 12px; bottom: 80px; } }
 </style>
 </head>
 <body>
@@ -1160,6 +1171,10 @@ details.setup .uc-meta { margin: 0 0 12px; }
   });
 })();
 </script>
+<div id="chat-prompt" hidden>
+  <button type="button" id="chat-prompt-open"><img alt="" width="44" height="44"><span>Hi there, have a question? Chat with us here.<small>Chatbot Agent</small></span></button>
+  <button type="button" id="chat-prompt-close" aria-label="Hide this message">&times;</button>
+</div>
 <script>
   window.chatWidgetSettings = {
     apiKey: 'cKwisdD5Q1XGXUwBXiLl_WWAAdWAVTcu0WH_YfRgubQ',
@@ -1170,16 +1185,33 @@ details.setup .uc-meta { margin: 0 0 12px; }
   s.onerror = function () { document.getElementById('offline').hidden = false; };
   document.body.appendChild(s);
 
-  function relabelChatButton() {
-    document.querySelectorAll('.floating-button__subtitle').forEach(function (el) {
-      el.childNodes.forEach(function (n) {
-        if (n.nodeType === 3 && n.nodeValue.indexOf('AI Agent') !== -1) {
-          n.nodeValue = n.nodeValue.replace('AI Agent', 'Chatbot Agent');
-        }
-      });
-    });
+  var prompt = document.getElementById('chat-prompt');
+  var promptDone = false;
+  function setText(el, text) { if (el && el.textContent !== text) el.textContent = text; }
+  function styleChatButton() {
+    var button = document.querySelector('.floating-button');
+    if (button) {
+      setText(button.querySelector('.floating-button__title'), 'Chat with us');
+      if (button.getAttribute('aria-label') !== 'Chat with us') button.setAttribute('aria-label', 'Chat with us');
+      var logo = button.querySelector('img');
+      var face = prompt.querySelector('img');
+      if (logo && face.getAttribute('src') !== logo.src) face.src = logo.src;
+    }
+    var hide = !button || promptDone;
+    if (prompt.hidden !== hide) prompt.hidden = hide;
   }
-  new MutationObserver(relabelChatButton).observe(document.body, { childList: true, subtree: true });
+  document.getElementById('chat-prompt-open').addEventListener('click', function () {
+    var button = document.querySelector('.floating-button');
+    if (button) button.click();
+  });
+  document.getElementById('chat-prompt-close').addEventListener('click', function () {
+    promptDone = true;
+    styleChatButton();
+  });
+  document.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('.floating-button')) promptDone = true;
+  }, true);
+  new MutationObserver(styleChatButton).observe(document.body, { childList: true, subtree: true });
 </script>
 </body>
 </html>
