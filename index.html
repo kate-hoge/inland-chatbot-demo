@@ -734,6 +734,7 @@ details.setup .uc-meta { margin: 0 0 12px; }
 .fld [aria-invalid="true"] { border-color: var(--danger); }
 .fsend { display: flex; flex-wrap: wrap; gap: 10px; }
 .btn { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 18px; font: inherit; font-size: 14px; font-weight: 600; color: var(--gold-ink); background: var(--gold); border: 1px solid transparent; border-radius: var(--radius-md); cursor: pointer; }
+.btn:disabled { opacity: 0.6; cursor: default; }
 .btn:hover { background: var(--gold-hover); }
 .btn.ghost { color: var(--fg); background: transparent; border-color: color-mix(in srgb, var(--muted-fg) 70%, transparent); }
 #setup-status[hidden] { display: none; }
@@ -864,7 +865,7 @@ details.setup .uc-meta { margin: 0 0 12px; }
     <div class="sec-head">
       <span class="eyebrow">Set up your chatbot</span>
       <h2 class="sec-title">Fill in your details</h2>
-      <p class="sec-lead">Your answers go to Kate and Brayden at VaultDrive. Leave anything you're not sure about blank, and we'll go over it together.</p>
+      <p class="sec-lead">Your answers go straight to Kate at VaultDrive. Leave anything you're not sure about blank, and we'll go over it together.</p>
     </div>
     <form id="setup-form" novalidate>
         <fieldset class="fgroup"><legend>Where leads should go</legend><p class="fnote">One email address for each department.</p>
@@ -919,7 +920,7 @@ details.setup .uc-meta { margin: 0 0 12px; }
           <button class="btn" type="submit"><svg class="i"><use href="#ic-mail"/></svg>Submit</button>
           <button class="btn ghost" type="button" id="copy-answers">Copy my answers</button>
         </div>
-        <p class="fnote">Submit opens an email with your answers filled in. Press Send in that email to finish. Please don't put passwords in this form.</p>
+        <p class="fnote">Please don't put passwords in this form.</p>
         <p class="sample-note" id="setup-status" role="status" hidden></p>
     </form>
   </div>
@@ -1049,7 +1050,6 @@ details.setup .uc-meta { margin: 0 0 12px; }
 </script>
 <script>
 (function () {
-  var TO = 'kate@vaultdrive.io,brayden@vaultdrive.io';
   var KEY = 'inland-setup-answers';
   var form = document.getElementById('setup-form');
   var status = document.getElementById('setup-status');
@@ -1104,30 +1104,56 @@ details.setup .uc-meta { margin: 0 0 12px; }
     return false;
   }
 
+  function send(text) {
+    var cfg = window.chatWidgetSettings;
+    function read(r) {
+      return r.json().catch(function () { return {}; }).then(function (b) {
+        if (!r.ok) throw new Error(b.error || 'failed');
+        return b;
+      });
+    }
+    var parts = [], rest = text;
+    while (rest.length > 1900) {
+      var cut = rest.lastIndexOf('\n', 1900);
+      if (cut < 1) cut = 1900;
+      parts.push(rest.slice(0, cut));
+      rest = rest.slice(cut);
+    }
+    parts.push(rest);
+    return fetch(cfg.apiBaseUrl + '/chatbots/session', { method: 'POST', headers: { 'x-api-key': cfg.apiKey } }).then(read).then(function (s) {
+      return parts.reduce(function (p, part, i) {
+        return p.then(function () {
+          return fetch(cfg.apiBaseUrl + '/chatbots/leads', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + s.token },
+            body: JSON.stringify({
+              name: 'Inland setup form' + (parts.length > 1 ? ' (' + (i + 1) + ' of ' + parts.length + ')' : ''),
+              phone: '250-782-5507',
+              department: 'parts',
+              topicOfInterest: part
+            })
+          }).then(read);
+        });
+      }, Promise.resolve());
+    });
+  }
+
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     if (!emailsOk()) return;
-    var text = answers();
-    var start = 'mailto:' + TO + '?subject=' + encodeURIComponent('Inland Auto Centre chatbot setup') + '&body=';
-    var link = start + encodeURIComponent(text);
-    var fallback = "If no email opens, use Copy my answers and paste them into an email to kate@vaultdrive.io and brayden@vaultdrive.io.";
-    if (link.length <= 1900) {
-      say('Your email is ready. Press Send to finish. ' + fallback);
-      window.location.href = link;
-      return;
-    }
-    copy(text).then(function () {
-      say('Your answers are copied. Paste them into the email that opens, then press Send. ' + fallback);
-      window.location.href = start + encodeURIComponent('Paste your answers here (Ctrl+V, or press and hold on a phone).');
+    var button = form.querySelector('button[type="submit"]');
+    button.disabled = true;
+    say('Sending your answers...');
+    send(answers()).then(function () {
+      say('Sent! Kate has your answers. If anything changes, update the form and submit it again.');
     }, function () {
-      say(fallback);
-      window.location.href = link;
-    });
+      say("Your answers didn't send. Please try again in a few minutes, or use Copy my answers and email them to kate@vaultdrive.io.");
+    }).then(function () { button.disabled = false; });
   });
   document.getElementById('copy-answers').addEventListener('click', function () {
     if (!emailsOk()) return;
     copy(answers()).then(function () {
-      say('Copied. Paste your answers into an email to kate@vaultdrive.io and brayden@vaultdrive.io.');
+      say('Copied. Paste your answers into an email to kate@vaultdrive.io.');
     }, function () {
       say("Your browser didn't allow copying. Please use Submit instead.");
     });
