@@ -982,6 +982,17 @@ details.setup .uc-meta { margin: 0 0 12px; }
   s.src = 'https://vaultdrive-chatbot.vercel.app/widget.js';
   s.onerror = function () { document.getElementById('offline').hidden = false; };
   document.body.appendChild(s);
+
+  function relabelChatButton() {
+    document.querySelectorAll('.floating-button__subtitle').forEach(function (el) {
+      el.childNodes.forEach(function (n) {
+        if (n.nodeType === 3 && n.nodeValue.indexOf('AI Agent') !== -1) {
+          n.nodeValue = n.nodeValue.replace('AI Agent', 'Chatbot Agent');
+        }
+      });
+    });
+  }
+  new MutationObserver(relabelChatButton).observe(document.body, { childList: true, subtree: true });
 </script>
 </body>
 </html>
