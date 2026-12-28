@@ -718,8 +718,26 @@ details.setup .uc-meta { margin: 0 0 12px; }
 .asks { display: grid; gap: 10px; max-width: 480px; }
 .hero .hero-sub, .hero .sample-note { max-width: 480px; }
 .cmp-wrap { max-width: 900px; margin-bottom: 0; }
-#changes a { color: var(--link); }
-#changes { padding-bottom: 160px; }
+#setup a { color: var(--link); }
+#setup { padding-bottom: 160px; }
+#setup form { display: grid; gap: 20px; max-width: 620px; }
+.fgroup { border: 1px solid var(--border); border-radius: var(--radius); background: var(--card); padding: 20px; margin: 0; min-width: 0; }
+.fgroup legend { float: left; width: 100%; padding: 0; font-size: 18px; line-height: 28px; font-weight: 600; letter-spacing: -0.01em; }
+.fnote { clear: both; margin: 0; font-size: 13px; line-height: 20px; color: var(--muted-fg); }
+.fgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
+.fld { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.fld.wide { grid-column: 1 / -1; }
+.fld label { font-size: 14px; line-height: 20px; font-weight: 500; }
+.fld .hint { font-size: 12.5px; line-height: 17px; color: var(--muted-fg); }
+.fld input, .fld select, .fld textarea { width: 100%; margin-top: auto; padding: 9px 12px; font: inherit; font-size: 16px; line-height: 24px; color: var(--fg); background: var(--bg); border: 1px solid color-mix(in srgb, var(--muted-fg) 70%, transparent); border-radius: var(--radius-md); }
+.fld select { height: 44px; }
+.fld [aria-invalid="true"] { border-color: var(--danger); }
+.fsend { display: flex; flex-wrap: wrap; gap: 10px; }
+.btn { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 18px; font: inherit; font-size: 14px; font-weight: 600; color: var(--gold-ink); background: var(--gold); border: 1px solid transparent; border-radius: var(--radius-md); cursor: pointer; }
+.btn:hover { background: var(--gold-hover); }
+.btn.ghost { color: var(--fg); background: transparent; border-color: color-mix(in srgb, var(--muted-fg) 70%, transparent); }
+#setup-status[hidden] { display: none; }
+@media (max-width: 719px) { .fgrid { grid-template-columns: minmax(0, 1fr); } }
 #offline[hidden] { display: none; }
 @media (max-width: 719px) { .asks { grid-template-columns: minmax(0, 1fr); gap: 0; } .asks .pill span { display: block; } }
 </style>
@@ -764,7 +782,7 @@ details.setup .uc-meta { margin: 0 0 12px; }
       <a href="#top"><svg class="i"><use href="#ic-sparkles"/></svg>Try the demo</a>
       <a href="#leads"><svg class="i"><use href="#ic-route"/></svg>Where leads go</a>
       <a href="#texts"><svg class="i"><use href="#ic-phone"/></svg>Text messages</a>
-      <a href="#changes"><svg class="i"><use href="#ic-check"/></svg>What we can change</a>
+      <a href="#setup"><svg class="i"><use href="#ic-check"/></svg>Set up your chatbot</a>
     </div>
   </nav>
   <div class="rail-foot">
@@ -783,7 +801,7 @@ details.setup .uc-meta { margin: 0 0 12px; }
   <nav class="chips" aria-label="Page sections" data-spy-nav>
     <a href="#leads">Where leads go</a>
     <a href="#texts">Text messages</a>
-    <a href="#changes">What we can change</a>
+    <a href="#setup">Set up your chatbot</a>
   </nav>
 </header>
 
@@ -841,13 +859,69 @@ details.setup .uc-meta { margin: 0 0 12px; }
   </div>
 </section>
 
-<section class="sec band" id="changes" data-spy style="border-bottom:0">
+<section class="sec band" id="setup" data-spy style="border-bottom:0">
   <div class="wrap">
     <div class="sec-head">
-      <span class="eyebrow">Make it yours</span>
-      <h2 class="sec-title">Tell us what you'd like changed</h2>
-      <p class="sec-lead">We can change the name, greeting, colours, tone, store details and where each lead goes. Send your changes to <a href="mailto:kate@vaultdrive.io">kate@vaultdrive.io</a>.</p>
+      <span class="eyebrow">Set up your chatbot</span>
+      <h2 class="sec-title">Fill in your details</h2>
+      <p class="sec-lead">Your answers go to Kate and Brayden at VaultDrive. Leave anything you're not sure about blank, and we'll go over it together.</p>
     </div>
+    <form id="setup-form" novalidate>
+        <fieldset class="fgroup"><legend>Where leads should go</legend><p class="fnote">One email address for each department.</p>
+          <div class="fgrid">
+          <div class="fld"><label for="crm">Which CRM do you use?</label><span class="hint" id="crm-h">Leave blank if you don't have one.</span><input id="crm" name="crm" type="text" autocomplete="off" value="" placeholder="" aria-describedby="crm-h"></div>
+          <div class="fld"><label for="sales_email">Sales leads email</label><span class="hint" id="sales_email-h">If you have a CRM, use its email address for new leads.</span><input id="sales_email" name="sales_email" type="email" inputmode="email" autocomplete="off" value="" placeholder="name@example.com" aria-describedby="sales_email-h"></div>
+          <div class="fld"><label for="service_email">Service requests email</label><input id="service_email" name="service_email" type="email" inputmode="email" autocomplete="off" value="" placeholder="name@example.com"></div>
+          <div class="fld"><label for="parts_email">Parts requests email</label><input id="parts_email" name="parts_email" type="email" inputmode="email" autocomplete="off" value="" placeholder="name@example.com"></div>
+          </div>
+        </fieldset>
+        <fieldset class="fgroup"><legend>Web addresses</legend><p class="fnote">These are the pages the chatbot sends customers to now. Change any that aren't right.</p>
+          <div class="fgrid">
+          <div class="fld wide"><label for="url_site">Website the chatbot goes on</label><input id="url_site" name="url_site" type="text" inputmode="url" autocomplete="off" spellcheck="false" value="https://www.inlandautocentre.com" placeholder=""></div>
+          <div class="fld wide"><label for="url_service">Book a service</label><input id="url_service" name="url_service" type="text" inputmode="url" autocomplete="off" spellcheck="false" value="https://www.inlandautocentre.com/service" placeholder=""></div>
+          <div class="fld wide"><label for="url_parts">Parts</label><input id="url_parts" name="url_parts" type="text" inputmode="url" autocomplete="off" spellcheck="false" value="https://www.inlandautocentre.com/parts" placeholder=""></div>
+          <div class="fld wide"><label for="url_new">New vehicles</label><input id="url_new" name="url_new" type="text" inputmode="url" autocomplete="off" spellcheck="false" value="https://www.inlandautocentre.com/inventory-page-new" placeholder=""></div>
+          <div class="fld wide"><label for="url_used">Used vehicles</label><input id="url_used" name="url_used" type="text" inputmode="url" autocomplete="off" spellcheck="false" value="https://www.inlandautocentre.com/inventory-page-used" placeholder=""></div>
+          <div class="fld wide"><label for="url_finance">Financing</label><input id="url_finance" name="url_finance" type="text" inputmode="url" autocomplete="off" spellcheck="false" value="https://www.inlandautocentre.com/financing" placeholder=""></div>
+          <div class="fld wide"><label for="url_trade">Value my trade</label><input id="url_trade" name="url_trade" type="text" inputmode="url" autocomplete="off" spellcheck="false" value="https://www.inlandautocentre.com/value-my-trade" placeholder=""></div>
+          <div class="fld wide"><label for="url_contact">Contact us</label><input id="url_contact" name="url_contact" type="text" inputmode="url" autocomplete="off" spellcheck="false" value="https://www.inlandautocentre.com/contact-us" placeholder=""></div>
+          <div class="fld wide"><label for="url_terms">Terms and conditions</label><input id="url_terms" name="url_terms" type="text" inputmode="url" autocomplete="off" spellcheck="false" value="https://www.inlandautocentre.com/terms-and-conditions" placeholder=""></div>
+          <div class="fld wide"><label for="url_privacy">Privacy policy</label><input id="url_privacy" name="url_privacy" type="text" inputmode="url" autocomplete="off" spellcheck="false" value="https://www.inlandautocentre.com/privacy-policy" placeholder=""></div>
+          </div>
+        </fieldset>
+        <fieldset class="fgroup"><legend>Phone numbers and hours</legend><p class="fnote">Change anything that isn't right, and fill in the hours for service and parts.</p>
+          <div class="fgrid">
+          <div class="fld"><label for="tel_main">Main phone</label><input id="tel_main" name="tel_main" type="tel" autocomplete="off" value="250-782-5507" placeholder=""></div>
+          <div class="fld"><label for="tel_sales">Sales phone</label><input id="tel_sales" name="tel_sales" type="tel" autocomplete="off" value="778-949-5377" placeholder=""></div>
+          <div class="fld"><label for="tel_service">Service phone</label><input id="tel_service" name="tel_service" type="tel" autocomplete="off" value="778-949-5372" placeholder=""></div>
+          <div class="fld"><label for="tel_parts">Parts phone</label><input id="tel_parts" name="tel_parts" type="tel" autocomplete="off" value="778-949-5374" placeholder=""></div>
+          <div class="fld wide"><label for="hrs_sales">Sales hours</label><input id="hrs_sales" name="hrs_sales" type="text" autocomplete="off" value="Mon to Fri 8 to 6, Sat 9 to 4, closed Sun" placeholder=""></div>
+          <div class="fld wide"><label for="hrs_service">Service hours</label><input id="hrs_service" name="hrs_service" type="text" autocomplete="off" value="" placeholder=""></div>
+          <div class="fld wide"><label for="hrs_parts">Parts hours, including Saturday</label><input id="hrs_parts" name="hrs_parts" type="text" autocomplete="off" value="" placeholder=""></div>
+          </div>
+        </fieldset>
+        <fieldset class="fgroup"><legend>Name and greeting</legend><p class="fnote">What customers see when they open the chat.</p>
+          <div class="fgrid">
+          <div class="fld"><label for="bot_name">Chatbot name</label><input id="bot_name" name="bot_name" type="text" autocomplete="off" value="Inland Assistant" placeholder=""></div>
+          <div class="fld wide"><label for="greeting">Greeting</label><input id="greeting" name="greeting" type="text" autocomplete="off" value="Hi, welcome to Inland Auto Centre! How can I help you today?" placeholder=""></div>
+          </div>
+        </fieldset>
+        <fieldset class="fgroup"><legend>Following up with customers</legend><p class="fnote">So we can plan for what happens after Podium ends.</p>
+          <div class="fgrid">
+          <div class="fld"><label for="podium">Who replies to Podium messages today?</label><input id="podium" name="podium" type="text" autocomplete="off" value="" placeholder=""></div>
+          <div class="fld"><label for="texts_now">Do they text customers back from Podium?</label><select id="texts_now" name="texts_now"><option value="">Choose one</option><option>Yes</option><option>No</option><option>Not sure</option></select></div>
+          <div class="fld wide"><label for="reply_how">How will your team reply to chat leads?</label><span class="hint" id="reply_how-h">Phone, email or text. If by text, what will they send them from?</span><input id="reply_how" name="reply_how" type="text" autocomplete="off" value="" placeholder="" aria-describedby="reply_how-h"></div>
+          <div class="fld"><label for="ai">Who should handle follow-up?</label><select id="ai" name="ai"><option value="">Choose one</option><option>Our team only</option><option>Our team, with AI follow-up too</option><option>I'd like to talk about it</option></select></div>
+          <div class="fld wide"><label for="other">Anything else you'd like changed?</label><textarea id="other" name="other" rows="3"></textarea></div>
+          </div>
+        </fieldset>
+        <div class="fsend">
+          <button class="btn" type="submit"><svg class="i"><use href="#ic-mail"/></svg>Email my answers</button>
+          <button class="btn ghost" type="button" id="copy-answers">Copy my answers</button>
+        </div>
+        <p class="fnote">This opens an email with your answers filled in. Press Send and it goes to both of them. Please don't put passwords in this form.</p>
+        <p class="sample-note" id="setup-status" role="status" hidden></p>
+    </form>
   </div>
 </section>
 </main>
@@ -971,6 +1045,93 @@ details.setup .uc-meta { margin: 0 0 12px; }
     if (!ticking) { ticking = true; requestAnimationFrame(function () { ticking = false; onScroll(); }); }
   }, { passive: true });
   onScroll();
+})();
+</script>
+<script>
+(function () {
+  var TO = 'kate@vaultdrive.io,brayden@vaultdrive.io';
+  var KEY = 'inland-setup-answers';
+  var form = document.getElementById('setup-form');
+  var status = document.getElementById('setup-status');
+  var fields = Array.prototype.slice.call(form.querySelectorAll('input, select, textarea'));
+  function original(f) { return f.tagName === 'SELECT' ? '' : f.defaultValue; }
+  function labelOf(f) { return form.querySelector('label[for="' + f.id + '"]').textContent; }
+
+  try {
+    var saved = JSON.parse(localStorage.getItem(KEY) || '{}');
+    fields.forEach(function (f) { if (typeof saved[f.id] === 'string') f.value = saved[f.id]; });
+  } catch (e) {}
+  form.addEventListener('focusin', function () {
+    var close = document.querySelector('[aria-label="Close chat"]');
+    if (close) close.click();
+  });
+  form.addEventListener('input', function (e) {
+    e.target.removeAttribute('aria-invalid');
+    var data = {};
+    fields.forEach(function (f) { if (f.value !== original(f)) data[f.id] = f.value; });
+    try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (err) {}
+  });
+
+  function answers() {
+    var out = ['Inland Auto Centre chatbot setup'];
+    form.querySelectorAll('fieldset').forEach(function (g) {
+      var lines = [], same = 0, blank = [];
+      g.querySelectorAll('input, select, textarea').forEach(function (f) {
+        var v = f.value.trim(), o = original(f).trim();
+        if (o && v === o) same++;
+        else if (v) lines.push((labelOf(f) + ': ').replace('?:', '?') + v);
+        else if (o) lines.push(labelOf(f) + ': (removed)');
+        else blank.push(labelOf(f));
+      });
+      out.push('', g.querySelector('legend').textContent.toUpperCase());
+      out = out.concat(lines);
+      if (same) out.push(lines.length ? 'Everything else already filled in: no changes' : 'No changes');
+      if (blank.length) out.push('Left blank: ' + blank.join(', '));
+    });
+    return out.join('\r\n');
+  }
+  function say(text) { status.textContent = text; status.hidden = false; }
+  function copy(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text);
+    return Promise.reject();
+  }
+  function emailsOk() {
+    var bad = fields.filter(function (f) { return f.type === 'email' && f.value.trim() && !f.checkValidity(); });
+    if (!bad.length) return true;
+    bad.forEach(function (f) { f.setAttribute('aria-invalid', 'true'); });
+    say('Please check this email address: ' + labelOf(bad[0]) + '.');
+    bad[0].focus();
+    return false;
+  }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (!emailsOk()) return;
+    var text = answers();
+    var start = 'mailto:' + TO + '?subject=' + encodeURIComponent('Inland Auto Centre chatbot setup') + '&body=';
+    var link = start + encodeURIComponent(text);
+    var fallback = "If no email opens, use Copy my answers and paste them into an email to kate@vaultdrive.io and brayden@vaultdrive.io.";
+    if (link.length <= 1900) {
+      say('Your email is ready. Press Send to finish. ' + fallback);
+      window.location.href = link;
+      return;
+    }
+    copy(text).then(function () {
+      say('Your answers are copied. Paste them into the email that opens, then press Send. ' + fallback);
+      window.location.href = start + encodeURIComponent('Paste your answers here (Ctrl+V, or press and hold on a phone).');
+    }, function () {
+      say(fallback);
+      window.location.href = link;
+    });
+  });
+  document.getElementById('copy-answers').addEventListener('click', function () {
+    if (!emailsOk()) return;
+    copy(answers()).then(function () {
+      say('Copied. Paste your answers into an email to kate@vaultdrive.io and brayden@vaultdrive.io.');
+    }, function () {
+      say("Your browser didn't allow copying. Please use Email my answers instead.");
+    });
+  });
 })();
 </script>
 <script>
