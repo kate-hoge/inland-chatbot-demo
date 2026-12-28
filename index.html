@@ -1075,17 +1075,15 @@ details.setup .uc-meta { margin: 0 0 12px; }
   function answers() {
     var out = ['Inland Auto Centre chatbot setup'];
     form.querySelectorAll('fieldset').forEach(function (g) {
-      var lines = [], same = 0, blank = [];
+      var lines = [], blank = [];
       g.querySelectorAll('input, select, textarea').forEach(function (f) {
         var v = f.value.trim(), o = original(f).trim();
-        if (o && v === o) same++;
-        else if (v) lines.push((labelOf(f) + ': ').replace('?:', '?') + v);
+        if (v) lines.push((labelOf(f) + ': ').replace('?:', '?') + v + (o && v !== o ? ' (changed)' : ''));
         else if (o) lines.push(labelOf(f) + ': (removed)');
         else blank.push(labelOf(f));
       });
       out.push('', g.querySelector('legend').textContent.toUpperCase());
       out = out.concat(lines);
-      if (same) out.push(lines.length ? 'Everything else already filled in: no changes' : 'No changes');
       if (blank.length) out.push('Left blank: ' + blank.join(', '));
     });
     return out.join('\r\n');
