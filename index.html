@@ -916,10 +916,10 @@ details.setup .uc-meta { margin: 0 0 12px; }
           </div>
         </fieldset>
         <div class="fsend">
-          <button class="btn" type="submit"><svg class="i"><use href="#ic-mail"/></svg>Email my answers</button>
+          <button class="btn" type="submit"><svg class="i"><use href="#ic-mail"/></svg>Submit</button>
           <button class="btn ghost" type="button" id="copy-answers">Copy my answers</button>
         </div>
-        <p class="fnote">This opens an email with your answers filled in. Press Send and it goes to both of them. Please don't put passwords in this form.</p>
+        <p class="fnote">Submit opens an email with your answers filled in. Press Send in that email to finish. Please don't put passwords in this form.</p>
         <p class="sample-note" id="setup-status" role="status" hidden></p>
     </form>
   </div>
@@ -1129,7 +1129,7 @@ details.setup .uc-meta { margin: 0 0 12px; }
     copy(answers()).then(function () {
       say('Copied. Paste your answers into an email to kate@vaultdrive.io and brayden@vaultdrive.io.');
     }, function () {
-      say("Your browser didn't allow copying. Please use Email my answers instead.");
+      say("Your browser didn't allow copying. Please use Submit instead.");
     });
   });
 })();
